@@ -1,0 +1,51 @@
+MOMENT BORKA — FRONTEND IMPLEMENTATION & MOTION PROMPT
+
+Act as a senior Next.js engineer, e-commerce product designer, accessibility specialist and motion designer. Build a complete, production-minded Bengali-market modest-fashion storefront for Moment Borka, integrating ONLY with the existing backend:
+https://e-comarce-web-6ls8.onrender.com/api/v1
+
+First inspect the supplied backend ZIP and this API route map. Never invent endpoints, request fields, response fields, or business rules. Health endpoint currently responds with success=true, message='Moment Borka API is running smoothly'. This proves the process responds, not that every feature/database is healthy.
+
+STACK
+Next.js App Router, React, TypeScript, Tailwind, Lucide, Zustand, Axios, React Hook Form + Zod, Sonner, Framer Motion. Use GSAP only when a complex, scroll-linked hero timeline genuinely needs it; do not use both libraries for the same simple motion.
+
+BRAND / ART DIRECTION
+Premium Bangladeshi modest fashion. Editorial luxury, calm and warm. Palette: ink #211d1a, cream #faf8f4, beige #e9dfd0, champagne #b99a68. Serif display headings, clean sans body, strong product photography, generous whitespace. Fully responsive from 360px Android through desktop. Bangla-first UI copy where appropriate; BDT prices with ৳.
+
+CUSTOMER JOURNEY
+Home → collection/category → search/filter/sort product grid → product details → choose available size/color/quantity → bag → sign in/register → delivery details → choose COD/bKash/Nagad → order confirmation → payment submission if manual method → order history/details. Keep guest bag usable, then sync it to the authenticated API cart at checkout. Never claim an order is complete until API confirms success.
+
+ADMIN JOURNEY
+Admin login → role-checked dashboard → product/category management → order list/detail/status changes → manual payment verification/rejection → wholesale inquiry handling → store settings. Hide admin navigation from customers but remember backend authorization is the security boundary. Do not add customer-list pages or CRUD flows unless the backend actually exposes them.
+
+EXACT API ROUTES (prefix /api/v1)
+Health GET /health
+Auth POST /auth/register, /auth/login, /auth/refresh, /auth/logout, /auth/logout-all, /auth/change-password; GET /auth/me
+Products GET /products, /products/slug/:slug, /products/:id; admin POST /admin/products, PATCH/DELETE /admin/products/:id
+Categories GET /categories, /categories/:id; admin POST /admin/categories, PATCH/DELETE /admin/categories/:id
+Cart authenticated GET /cart; POST /cart/items; PATCH/DELETE /cart/items/:itemId; DELETE /cart
+Orders authenticated POST /orders, GET /orders/my-orders, GET /orders/:id; admin GET /admin/orders, GET /admin/orders/:id, PATCH /admin/orders/:id/status
+Payments authenticated POST /payments/submit, GET /payments/my-payments; admin GET /admin/payments, PATCH /admin/payments/:id/verify and /:id/reject
+Wholesale POST /wholesale; admin GET /admin/wholesale, PATCH /admin/wholesale/:id/status, DELETE /admin/wholesale/:id
+Settings GET /settings; admin PATCH /admin/settings
+Dashboard admin GET /admin/dashboard/stats
+Uploads admin multipart POST /admin/upload/single (field image) and /multiple (field images).
+
+AUTH CONTRACT
+Login body {email,password}; response data.accessToken + data.user; refresh token is an HttpOnly cookie managed by backend. Register body {name,email,password,confirmPassword}. GET /auth/me uses Bearer access token. Keep access token in memory, never put refresh token in localStorage. Axios withCredentials=true, attach Authorization bearer, single-flight refresh on 401, retry request once. Logout calls POST /auth/logout. Backend must permit the actual frontend origin through CLIENT_URL CORS.
+
+ORDER CONTRACT
+Create order POST /orders body: {customerName,phone,deliveryAddress,district,upazila,paymentMethod:'COD'|'bKash'|'Nagad',customerNote?}. The server creates order from its authenticated cart and recalculates price. For manual bKash/Nagad submit POST /payments/submit with {orderId,method,senderNumber,transactionId,amount}. Do not fabricate receiver numbers or automatic payment gateway behavior.
+
+MOTION DIRECTION
+Use Framer Motion for purposeful motion:
+- hero text stagger / image reveal (short, elegant, once)
+- section reveal on scroll with viewport once
+- product cards subtle hover lift/image zoom
+- page enter/exit where route transition can be done cleanly
+- bag drawer/cart count feedback
+- mobile menu open/close
+- button/loading feedback and skeleton shimmer
+Respect prefers-reduced-motion via useReducedMotion. Avoid parallax overload, constant floating, scroll hijacking, long delays and animation on every element. Keep mobile low-end device performance in mind. GSAP only for a single sophisticated editorial hero timeline if required.
+
+QUALITY BAR
+Accessible labels/focus states, semantic HTML, keyboard navigation, reduced motion, loading/empty/error states, responsive images, optimized client components, no fake data presented as live, no dead buttons, clear toasts, typed API responses, reusable components and maintainable feature folders. Add README with env setup and route mapping. Run npm install, npm run build, fix all errors, and state exactly which integration tests were and were not run. Never claim production-ready without real API integration tests and deployment verification.
